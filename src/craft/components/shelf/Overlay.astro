@@ -1,0 +1,12 @@
+---
+import { shelves as shelfNames } from '../../catalog';
+---
+
+<div class="shelf-signs">
+  {shelfNames.map((name, i) => (
+    <button hidden data-act={'row' + i} aria-label={'聚焦' + name} data-i18n>
+      {name}
+    </button>
+  ))}
+</div>
+<button class="tool focus-index shelf-index" hidden data-i18n>完整书目</button>

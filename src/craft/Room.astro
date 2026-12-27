@@ -1,0 +1,333 @@
+---
+import '@fontsource/jersey-10/latin-400.css';
+import './craft.css';
+import PageArrow from './PageArrow.astro';
+import './map-view.css';
+import './night.css';
+import './static.css';
+import './prose.css';
+import Seo from './Seo.astro';
+import Credits from './Credits.astro';
+import type { RoomPage } from './route';
+import type { Theme, Friend } from './config';
+import type { Entry } from './catalog';
+import type { MarkdownInstance } from 'astro';
+import { letterDocument, normalizeFriends } from './content';
+import { icon } from './icons';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import { discover } from './discovery';
+import { components } from './components/index';
+import { roomProjects, type ProjectIcon } from './projects';
+interface Props extends RoomPage {
+  theme: Theme;
+  entries: Entry[];
+  documents?: {
+    title: string;
+    url: string;
+    Content: MarkdownInstance<Record<string, unknown>>['Content'];
+  }[];
+  friends?: Friend[];
+}
+const { theme, entries, destination, title, description, image } = Astro.props;
+const { site, navigation, enabled, options } = theme;
+const canonical = new URL(Astro.url.pathname === '/404/' ? '/404.html' : Astro.url.pathname, site.url);
+const post = destination?.kind === 'post' ? entries.find((p) => p.url === destination.url) : undefined;
+const letter = letterDocument(theme.letter?.url, Astro.props.documents ?? []);
+const letterLabel = theme.letter?.label ?? letter?.title;
+const icons: ProjectIcon[] = ['book', 'prism', 'circuit', 'beacon', 'clock', 'ore', 'portal', 'compass'];
+const projects = enabled.includes('projects')
+  ? (await roomProjects(theme.projects)).map((p, i) => ({
+      ...p,
+      icon: p.icon ?? icons[i % icons.length],
+    }))
+  : [];
+const available = ({ id }: { id: string }) => id !== 'projects' || projects.length > 0;
+const labelFor = (id: string, label: string) => (id === 'letter' ? letterLabel : label);
+const defaultLabel = (id: string) =>
+  (id !== 'letter' && !options.customLabels.includes(id)) || undefined;
+const pins = theme.pins.filter(available);
+const hotbar = theme.hotbar.filter(available);
+const friends = enabled.includes('map') ? normalizeFriends(Astro.props.friends ?? theme.friends) : [];
+const panels = discover<AstroComponentFactory>(
+  import.meta.glob<AstroComponentFactory>('./components/*/Panel.astro', {
+    eager: true,
+    import: 'default',
+  }),
+  '面板',
+  Boolean,
+);
+const overlays = discover<AstroComponentFactory>(
+  import.meta.glob<AstroComponentFactory>('./components/*/Overlay.astro', {
+    eager: true,
+    import: 'default',
+  }),
+  '覆盖层',
+  Boolean,
+);
+for (const id of [...Object.keys(panels), ...Object.keys(overlays)]) {
+  if (!components[id]) throw Error('缺少组件入口 components/' + id + '/index.ts');
+}
+const active = enabled.filter((id) => available({ id }));
+const propsFor = (id: string) => ({
+  id,
+  theme,
+  entries,
+  count: entries.length,
+  projects,
+  letter,
+  friends,
+  interval: theme.projects?.interval,
+  settings: options.components[id]?.settings ?? {},
+});
+const views = active.filter((id) => panels[id]).map((id) => ({ id, Panel: panels[id] }));
+const layers = active.filter((id) => overlays[id]).map((id) => ({ id, Overlay: overlays[id] }));
+const words = site.title.split(' ');
+const accent = words.length > 1 ? words.pop() : '';
+const json = (value: unknown) => JSON.stringify(value).replaceAll('<', '\\u003c');
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#231823" />
+    <Seo {theme} {title} {canonical} {description} {image} {post} />
+    <script is:inline>
+      document.documentElement.classList.add('interactive');
+    </script>
+    {site.favicon && <link rel="icon" href={site.favicon} />}
+    {navigation.rss && <link rel="alternate" type="application/rss+xml" href={navigation.rss} />}
+  </head>
+  <body>
+    {theme.loading && (
+      <div id="generation" role="progressbar" aria-valuenow="0" aria-label="正在生成世界" data-i18n>
+        <span aria-hidden="true"></span>
+        <canvas aria-hidden="true" hidden></canvas>
+      </div>
+    )}
+    <main class="room" inert aria-label="方块书房" data-i18n>
+      <canvas
+        id="world"
+        data-i18n
+        aria-label={[
+          '方块书房',
+          options.windows.length > 1 && '点窗户切换窗景',
+          enabled.includes('shelf') && '点书架浏览分类和标签',
+          enabled.includes('book') && '点桌上的书查看最新文章',
+          enabled.includes('search') && '点放大镜搜索',
+          enabled.includes('compass') && '点指南针查看关于我',
+          letter && '点信封读信',
+        ]
+          .filter(Boolean)
+          .join('，')}
+      ></canvas>
+      <header>
+        <div class="logo">
+          {site.showTitleIcon && <Fragment set:html={icon('block')} />}
+          <span>
+            {words.join(' ')} <em>{accent}</em>
+          </span>
+        </div>
+        <nav aria-label="书房工具" data-i18n>
+          {theme.toolbar.filter(available).map(({ id, icon: symbol, label }) => (
+            <button
+              class:list={['tool', { fullscreen: id === 'full' }]}
+              data-act={id}
+              data-i18n={defaultLabel(id)}
+              title={labelFor(id, label)}
+              aria-label={labelFor(id, label)}
+              aria-pressed={id === 'lamp' ? 'false' : undefined}
+            >
+              {components[id].toolbarText ? (
+                <span data-i18n>{components[id].toolbarText}</span>
+              ) : (
+                <Fragment set:html={icon(symbol) + (id === 'lamp' ? icon('sun') : '')} />
+              )}
+            </button>
+          ))}
+        </nav>
+      </header>
+      <div class="pins">
+        {pins.map(({ id: key, label }) => {
+          const href = key === 'book' ? '/posts/' : key === 'shelf' ? '/archives/' : undefined;
+          const Pin = href ? 'a' : 'button';
+          return (
+            <Pin class="pin" href={href} data-i18n={defaultLabel(key)} data-act={key} hidden>
+              <i></i>
+              {labelFor(key, label)}
+            </Pin>
+          );
+        })}
+      </div>
+      {layers.map(({ id, Overlay }) => (
+        <Overlay {...propsFor(id)} />
+      ))}
+      <div class="tooltip" role="status" hidden></div>
+      <div class="toast" role="status" hidden></div>
+      <div class="belt" hidden={!hotbar.length} style={'--slots:' + hotbar.length}>
+        <nav aria-label="书房快捷栏" data-i18n>
+          {hotbar.map(({ id: key, label, icon: symbol }, i) => (
+            <button
+              class="slot"
+              data-i18n={defaultLabel(key)}
+              data-act={key}
+              title={labelFor(key, label) + ' · ' + (i + 1)}
+              aria-label={labelFor(key, label)}
+            >
+              <small>{i + 1}</small>
+              <Fragment set:html={icon(symbol)} />
+              <span data-i18n={defaultLabel(key)}>{labelFor(key, label)}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+      <button class="tool overview" hidden title="回到全景 · Esc" aria-label="回到全景" data-i18n>
+        ↶ 全景
+      </button>
+    </main>
+    <dialog aria-labelledby="panel-title" id="panel">
+      <div class="paper">
+        <div class="binding">
+          <button class="back" aria-label="返回列表" hidden data-i18n>
+            <svg aria-hidden="true" viewBox="0 0 18 16" shape-rendering="crispEdges">
+              <path fill="currentColor" d="M6 1h2v4h7v2h2v7h-3V8H8v4H6v-2H4V8H2V6H0V5h2V4h2V2h2z" />
+            </svg>
+          </button>
+          <div class="panel-title" id="panel-title"></div>
+          <button
+            class="outline-toggle"
+            aria-expanded="false"
+            aria-controls="chapter-nav"
+            hidden
+            data-i18n
+          >
+            目录
+          </button>
+          <button class="close" aria-label="关闭" title="关闭 · Esc" data-i18n>
+            ×
+          </button>
+        </div>
+        <section id="listing" class="listing-page">
+          <div class="index-shade" aria-hidden="true"></div>
+          <div class="leaf index-leaf" id="book-index" role="navigation" aria-labelledby="index-label">
+            <div class="book-mark" aria-hidden="true"></div>
+            <div class="index-heading">
+              <h2 id="index-label" data-i18n>
+                藏书索引
+              </h2>
+              <button class="hide-index" data-i18n>
+                返回书目 →
+              </button>
+            </div>
+            <div class="tabs">
+              {['分类', '标签', '年份'].map((name, i) => (
+                <button data-i18n data-index={i}>
+                  {name}
+                </button>
+              ))}
+            </div>
+            <div class="chapters"></div>
+            <div class="ornament" aria-hidden="true">
+              ◆
+            </div>
+          </div>
+          <div class="leaf list-leaf">
+            <div class="chapter-heading">
+              <button class="show-index" aria-controls="book-index" aria-expanded="false" data-i18n>
+                索引
+              </button>
+              <h2></h2>
+              <button class="clear-history" hidden data-i18n>
+                清空足迹
+              </button>
+              <small></small>
+            </div>
+            <div class="filters">
+              <input
+                type="search"
+                aria-label="搜索文章"
+                placeholder="搜索标题、标签或简介…"
+                autocomplete="off"
+                data-i18n
+              />
+            </div>
+            <div class="titles"></div>
+            <nav class="pagination" aria-label="文章目录翻页" data-i18n>
+              <button class="prev-page" aria-label="上一页" data-i18n>
+                <PageArrow />
+              </button>
+              <span aria-live="polite"></span>
+              <button class="next-page" aria-label="下一页" data-i18n>
+                <PageArrow />
+              </button>
+            </nav>
+          </div>
+        </section>
+        <section id="reading" class="reading-page" hidden>
+          <div class="reading-spread">
+            <nav id="chapter-nav" class="chapter-nav" hidden aria-label="文内目录" data-i18n>
+              <h2 data-i18n>文章目录</h2>
+              <div class="chapter-links"></div>
+            </nav>
+            <article tabindex="0" aria-label="文章正文" data-i18n></article>
+          </div>
+          <nav class="turn" aria-label="相邻文章" data-i18n>
+            <button class="prev-post" data-i18n>
+              <PageArrow /> 上一篇
+            </button>
+            <span aria-live="polite"></span>
+            <button class="next-post" data-i18n>
+              下一篇 <PageArrow />
+            </button>
+          </nav>
+        </section>
+        {(destination?.kind === 'page' || (destination?.kind === 'map' && !enabled.includes('map'))) && (
+          <section id="document-page" hidden>
+            <article tabindex="0"></article>
+          </section>
+        )}
+        {views.map(({ id, Panel }) => (
+          <section
+            id={id === 'map' ? 'friends' : id}
+            data-component={id}
+            data-label={id === 'letter' ? letterLabel : undefined}
+            data-url={id === 'letter' ? letter?.url : undefined}
+            hidden
+          >
+            <Panel {...propsFor(id)} />
+          </section>
+        ))}
+      </div>
+    </dialog>
+    <div
+      id="static-page"
+      data-destination={destination && json(destination)}
+      data-title={title}
+      data-site={site.title}
+    >
+      <nav>
+        <a href="/">{site.title}</a>
+        {navigation.links?.map(({ name, url }) => (
+          <a href={url}>{name}</a>
+        ))}
+        {navigation.rss && <a href={navigation.rss}>RSS</a>}
+      </nav>
+      <div class="static-content">
+        <slot />
+      </div>
+      <Credits />
+    </div>
+    <script type="application/json" is:inline id="books" set:html={json(entries)}></script>
+    <script
+      is:inline
+      type="application/json"
+      id="craft-options"
+      set:html={json({ ...options, enabled: active })}
+    ></script>
+    <script>
+      import './client';
+    </script>
+    <slot name="tracking" />
+  </body>
+</html>

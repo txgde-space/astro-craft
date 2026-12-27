@@ -1,0 +1,7 @@
+---
+import Site from '../../layouts/Site.astro';
+import theme from '../../craft/theme';
+import { translate } from '../../craft/i18n';
+---
+
+<Site title={translate('文章目录', theme.site.lang)} destination={{ kind: 'list' }} />

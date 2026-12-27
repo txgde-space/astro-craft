@@ -1,0 +1,29 @@
+---
+import Site from '../../layouts/Site.astro';
+import { translate } from '../../craft/i18n';
+import theme from '../../craft/theme';
+import { posts } from '../../lib/posts';
+export function getStaticPaths() {
+  return posts.map(({ slug }, index) => ({ params: { slug }, props: { index } }));
+}
+const { entry, Content, headings } = posts[Astro.props.index];
+---
+
+<Site title={entry.title} description={entry.description} destination={{ kind: 'post', url: entry.url }}>
+  <div class="reading">
+    <a href="/posts/">{translate('文章归档', theme.site.lang)}</a>
+    <h1>{entry.title}</h1>
+    <time>{entry.day}</time> · {entry.minutes} {translate('分钟阅读', theme.site.lang)}
+    {headings.length > 0 && (
+      <aside class="toc">
+        <h2>{translate('文章目录', theme.site.lang)}</h2>
+        {headings.map((h) => (
+          <a href={'#' + h.slug}>{h.text}</a>
+        ))}
+      </aside>
+    )}
+    <article class="prose">
+      <Content />
+    </article>
+  </div>
+</Site>
