@@ -1,5 +1,7 @@
 # AstroCraft
 
+[**中文演示**](https://astrocraft-zh.vercel.app/) · [英文演示](https://astrocraft-en.vercel.app/)
+
 基于 Astro 开发的《我的世界》像素风静态博客主题。
 
 🌏 [English](../README.md) / **简体中文**

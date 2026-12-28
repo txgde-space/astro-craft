@@ -1,5 +1,7 @@
 # AstroCraft
 
+[**Live demo**](https://astrocraft-en.vercel.app/) · [Chinese demo](https://astrocraft-zh.vercel.app/)
+
 A Minecraft-inspired pixel art static blog theme built with Astro.
 
 🌏 **English** / [简体中文](docs/README.zh-CN.md)
