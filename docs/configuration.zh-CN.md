@@ -13,10 +13,12 @@ npm ci
 npm run dev
 ```
 
-正式上线前一般改这几处：
+默认构建对应[英文演示站](https://astrocraft-en.vercel.app/)。[中文演示站](https://astrocraft-zh.vercel.app/)使用[中文示例文章和配置](../demos/README.md)。右上角的语言按钮只切换界面，文章和自定义文案保留原文。
 
-1. 打开 `craft.config.ts`，把 `site.url` 改成线上完整根域名，换掉示例站名、个人资料和外链。
-2. 删掉或替换 `src/content/posts/` 下的几篇示例文章。
+首次部署前，请完成以下设置。
+
+1. 在 `craft.config.ts` 里设置 `site.url`，换掉示例站名和个人资料。模板在 Vercel 上自动读取 `VERCEL_PROJECT_PRODUCTION_URL`，其他环境默认使用 `https://example.org`，发布前请换成正式站点地址。
+2. 替换 `src/content/posts/` 下的示例文章。删除文章前，请同步修改 `profile.links`、`friends`、`projects.items` 和 `letter.url` 中指向它的链接。
 3. 跑一遍 `npm run check` 检查类型并生成 `dist/`，可以用 `npm run preview` 在本地预览。
 
 ## 全局配置
@@ -42,7 +44,7 @@ export default {
 | 字段 | 作用 |
 | :--- | :--- |
 | `site` | 站名 `title`、根域名 `url`、简介 `description`、标签页图标 `favicon`。站名前的 `logo` 可用图片地址、`true`（内置方块）或 `false`（隐藏）。 |
-| `i18n` | `defaultLocale` 默认 zh-CN，`languages` 可限制语言和切换顺序。 |
+| `i18n` | 模板将 `defaultLocale` 设为 `'en'`，省略该字段时回退到 `'zh-CN'`。`languages` 可限制语言和切换顺序。 |
 | `siteInfo` | 配置站点木牌及建站时间 `since`。省略此项可隐藏木牌。 |
 | `analytics` | 正式域名的 Vercount 和自定义统计脚本。 |
 | `profile` | 作者 `name`、头像 `avatar`、签名 `bio`。仅「关于我」面板读取 `links: [{ name, url, label? }]`。省略或留空时隐藏链接区。 |
@@ -119,7 +121,7 @@ export default {
 以下选项写在 `config/scene.ts` 中。
 
 - `lighting`：可选 `'day'`、`'night'` 或 `'auto'`。`'auto'` 在首次打开时跟随系统深浅色，读者手动点过右上角的灯之后，以读者的选择为准。切到夜晚会点亮灯笼和蜡烛，阅读面板也会跟着变成深色。
-- **界面语言**。在 `i18n.defaultLocale` 设置默认语言，简体中文用 `'zh-CN'`（默认），英文用 `'en'`。点击右上角的 **EN** 或 **中** 即时切换。首页、归档和独立文章页共用浏览器本地存储中的 `craft:language`。禁用存储时，当前页面仍可切换。设置 `features.language: false` 可固定使用站点默认语言。如果自定义了 `scene.toolbar`，需要加入 `'language'` 才会显示按钮。
+- **界面语言**。在 `i18n.defaultLocale` 设置默认语言，简体中文用 `'zh-CN'`，英文用 `'en'`（模板预设）。点击右上角的 **EN** 或 **中** 即时切换。首页、归档和独立文章页共用浏览器本地存储中的 `craft:language`。禁用存储时，当前页面仍可切换。设置 `features.language: false` 可固定使用站点默认语言。如果自定义了 `scene.toolbar`，需要加入 `'language'` 才会显示按钮。
 - 语言切换会更新书架标牌、搜索、翻页和阅读时长等界面文字。文章、标签、分类名、项目名、友链描述、自定义链接与 `label` 保留原文。扩展组件时，给需要翻译的界面元素加 `data-i18n`，动态文案调用 `src/craft/i18n.ts` 里的 `t()`。
 - 在首页双指捏合或张开，镜头围绕两指中点缩放。两指一起移动可以调整构图，合书时镜头回到原来的位置。地图打开后有独立的缩放和平移操作。
 - **倾斜视差**在支持设备方向的触屏设备上可用，建议使用 HTTPS。浏览器需要授权时，按平时阅读的角度握好手机，点右上角的手机图标申请权限。首次采样的角度作为基准，转到横屏后会自动重新校准，即使锁定竖屏也能使用。方向数据只在本机处理，页面隐藏时停止监听。设 `features.tilt: false` 可单独关闭手机视差。关闭 `scene.parallax` 或开启系统减少动态效果也会停用倾斜视差，双指缩放仍然可用。

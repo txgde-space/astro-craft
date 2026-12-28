@@ -45,6 +45,7 @@ const graph = [
 const data = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c');
 ---
 <title>{title ? title + ' · ' + site.title : site.title}</title>
+<meta name="generator" content={Astro.generator} />
 <meta name="description" content={summary} />
 <link rel="canonical" href={canonical} />
 <meta property="og:title" content={name} />

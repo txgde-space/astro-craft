@@ -13,10 +13,12 @@ npm ci
 npm run dev
 ```
 
+The default build matches the [English demo](https://astrocraft-en.vercel.app/). The [Chinese demo](https://astrocraft-zh.vercel.app/) uses [translated posts and settings](../demos/README.md). The language button translates the interface. Your articles and custom labels keep the language you wrote them in.
+
 Before deploying for the first time:
 
-1. Open `craft.config.ts`, set `site.url` to your production root domain, and replace the placeholder title, author profile, and links.
-2. Delete or replace the sample posts under `src/content/posts/`.
+1. Set `site.url` in `craft.config.ts` to your production origin. The starter reads `VERCEL_PROJECT_PRODUCTION_URL` on Vercel and falls back to `https://example.org` elsewhere. Replace the sample title and author profile.
+2. Replace the sample posts under `src/content/posts/`. Update their links in `profile.links`, `friends`, `projects.items`, and `letter.url` before removing any linked post.
 3. Run `npm run check` to type-check and build static files into `dist/`. Use `npm run preview` to test the build locally.
 
 ## Global Configuration
@@ -42,7 +44,7 @@ Place an image on its own Markdown line to center it between paragraphs. Icons i
 | Field | What it does |
 | :--- | :--- |
 | `site` | Set `title`, root `url`, `description` and browser `favicon`. The header `logo` accepts an image URL, `true` for the block or `false` to hide it. |
-| `i18n` | `defaultLocale` defaults to zh-CN. The optional `languages` array controls the language selection and order. |
+| `i18n` | The starter sets `defaultLocale` to `'en'`. Omitting it selects `'zh-CN'`. The optional `languages` array controls the language selection and order. |
 | `siteInfo` | Set the site board’s start time (`since`). Omit to hide the board. |
 | `analytics` | Vercount and custom scripts on the production origin. |
 | `profile` | Author `name`, `avatar`, `bio` and optional `links: [{ name, url, label? }]`. Only the About panel renders these links. Omit them or use `[]` to hide the section. |
@@ -119,7 +121,7 @@ Keep placeholders intact. Missing translations fall back to Chinese. Omit `i18n.
 Set the following scene options in `config/scene.ts`.
 
 - `lighting`: `'day'`, `'night'`, or `'auto'`. `'auto'` follows the OS color scheme on first visit; once a visitor clicks the lamp button, their choice is saved and takes priority. Night mode lights up lanterns and candles and switches the reader panel to a dark palette.
-- **Language**. Use `i18n.defaultLocale: 'en'` for English or `'zh-CN'` for Simplified Chinese (default). Select **EN** or **中** in the top right to switch instantly. The home page, post archive and standalone reader share the `craft:language` preference in local storage. If storage is blocked, the language still changes for the current visit. Set `features.language` to `false` to use only the configured default. If you supply `scene.toolbar`, include `'language'` to show the button.
+- **Language**. Use `i18n.defaultLocale: 'en'` for English (starter setting) or `'zh-CN'` for Simplified Chinese. Select **EN** or **中** in the top right to switch instantly. The home page, post archive and standalone reader share the `craft:language` preference in local storage. If storage is blocked, the language still changes for the current visit. Set `features.language` to `false` to use only the configured default. If you supply `scene.toolbar`, include `'language'` to show the button.
 - The switch changes interface text, including the shelf signs, search, page controls and reading time. Posts, tags, category names, project names, friend descriptions, custom links and `label` keep their original text. To localize a component, mark its own UI copy with `data-i18n` and use `t()` for dynamic text in `src/craft/i18n.ts`.
 - Pinch on the home page to zoom around the midpoint of your fingers. Move both fingers together to frame the view. The map has separate zoom controls. Closing a book restores your framing.
 - **Tilt parallax** uses device orientation on supported touchscreens over HTTPS. Hold the device comfortably while enabling the phone icon in the top right. When permission is required, tap the icon to request it. The first reading sets the neutral angle. Turning the phone to landscape recalibrates it, even with rotation lock on. Orientation readings stay in the browser and are paused while the page is hidden. Set `features.tilt` to `false` to keep only pointer parallax. Turning off `scene.parallax` or enabling reduced motion disables tilt. Pinch zoom still works.

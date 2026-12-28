@@ -1,17 +1,20 @@
 ---
-title: 欢迎使用 AstroCraft
+title: Welcome to AstroCraft
 date: '2025-05-03'
-categories: [指南]
+categories: [Guides]
 tags: [AstroCraft, Astro]
-description: 首页常用入口与文章索引说明。
 ---
 
-## 常用入口
+## Looking for a post?
 
-点击首页的物件可以浏览文章、搜索和查看友链。
+Open the book on the desk for recent posts. The shelves on the left group posts by category, popular tag and year. Press `/` to search, then use `Esc` to go back one step.
 
-- **左边书架**：按分类、热门标签和年份找文章，右下角按钮可以展开完整索引。
-- **书桌**：摊开的书是最近更新，指南针里放着个人简介和可选的个人链接，信封固定打开一篇指定文章，点放大镜（或按 `/`）可以搜索全文。
-- **窗台与右墙**：窗台上的日月钟记录本地读过的文章，点窗户能换窗景，右上角切换白天和夜晚；右墙挂着项目展示框和可缩放的友链地图。
+## Around the room
 
-把你自己的 Markdown 文章放进 `src/content/posts/`，删掉这几篇示例文档，重新构建后书架就会更新。
+- Select the compass for the author profile or the envelope for [the map guide](/posts/friend-guide/).
+- Click the window to change the scenery. Toggle day and night in the toolbar.
+- Open the map on the right and zoom in to visit a village. Each marker in this demo leads to a sample story.
+
+## Make it yours
+
+Edit `craft.config.ts` to change the site details. Replace the examples in `src/content/posts/` with your own Markdown posts, then rebuild to refresh the shelves.

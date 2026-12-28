@@ -1,17 +1,14 @@
 ---
-title: 友链申请说明
-slug: friend-guide
+title: How to join the map
 date: '2025-05-01'
-categories: [指南]
-tags: [友链]
-description: 站点友链交换格式与联系方式。
+categories: [Guides]
+tags: [Friends]
 ---
 
-如需交换友链，请将以下信息发送至 `hello@example.org`：
+Each village on the map represents a friend’s site. In this demo, the four villages open local sample posts.
 
-- **站点名称**
-- **站点地址**（需支持 HTTPS）
-- **头像或图标链接**（选填）
-- **一句话简介**（选填）
+## Adding a site
 
-添加完成后，你的站点节点会显示在 [首页友链地图](https://example.org/) 上。
+Add an entry to `friends` in `craft.config.ts` with a site name and URL. An avatar and a short description are optional. Rebuild the blog, then open the map to see the new village.
+
+Try [Lake Notes](/posts/windmill/) to read one of the sample stories.

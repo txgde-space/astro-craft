@@ -1,20 +1,20 @@
 ---
-title: Markdown 排版与阅读器示例
-published: 2024-09-18
-category: 笔记
-tags: [Markdown, 排版]
+title: Reading Markdown in AstroCraft
+date: '2024-09-18'
+categories: [Notes]
+tags: [Markdown, Type]
 ---
 
-## 标题与章节目录
+## Headings and navigation
 
-阅读器会自动提取正文中的各级标题生成左侧目录，并在滚动阅读时高亮当前小节。
+The outline on the left follows the headings in your post. Select a section to jump to it, or scroll to see the current heading highlighted.
 
-## 表格与引用样式
+## Keyboard and mouse shortcuts
 
-| 快捷键 / 操作 | 功能说明 |
-| ------ | ------ |
-| `/` | 打开全文搜索面板 |
-| `Esc` | 逐层返回，例如从正文回到原来的文章列表和页码 |
-| `Ctrl + 滚轮` | 缩放友链地图 |
+| Shortcut | Action |
+| --- | --- |
+| `/` | Search all posts |
+| `Esc` | Return to the previous view |
+| `Ctrl + wheel` | Zoom the map |
 
-> 切换右上角的昼夜按钮时，首页场景与阅读面板会同步切换日间与夜间配色。
+> Use the sun or moon in the toolbar to switch between day and night.

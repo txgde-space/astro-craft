@@ -1,10 +1,10 @@
 ---
-title: 配置桌面唱片机与在线歌单
-pubDatetime: 2023-12-09T10:00:00Z
-tags: 配置
-category: 指南
+title: Connecting an online playlist
+date: '2023-12-09'
+categories: [Guides]
+tags: [Setup]
 ---
 
-在 `craft.config.ts` 中配置 `music.api`（指向返回 JSON 曲目列表的接口地址）后，桌面会自动显示像素唱片机；未配置该字段时唱片机默认隐藏。
+The jukebox appears on the desk when you set `music.api` in `craft.config.ts` to a JSON playlist endpoint. The demo leaves that setting empty.
 
-首次点击唱片机时会拉取在线歌单，选择曲目开始播放后，关闭控制面板也不会中断后台播放。如果接口字段与默认格式不同，可通过 `music.fields` 自定义嵌套字段映射。
+The first click loads the playlist. Closing the panel keeps playback running. If the response uses different field names, map them with `music.fields`.

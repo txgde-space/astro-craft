@@ -1,16 +1,19 @@
 import type { CraftConfig } from './src/craft/config.ts';
 
+// Set site.url to your own domain if your host does not provide it.
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 // Advanced options live in config/*.ts.
 export default {
   site: {
     title: 'AstroCraft',
-    url: 'https://example.org',
-    description: '基于 Astro 构建的像素风个人博客。',
+    url: host ? 'https://' + host : 'https://example.org',
+    description: 'An interactive pixel art blog theme for Astro with a searchable bookshelf, four window scenes, and a map of friends’ sites.',
     favicon: '/leaf.svg',
     logo: true,
   },
 
-  i18n: { defaultLocale: 'zh-CN' }, // languages: ['zh-CN', 'en']
+  i18n: { defaultLocale: 'en' }, // languages: ['zh-CN', 'en']
 
   siteInfo: { since: '2026-01-01T00:00:00+08:00' },
 
@@ -19,12 +22,12 @@ export default {
   profile: {
     name: 'Site Author',
     avatar: '/leaf.svg',
-    bio: '记录开发笔记、阅读摘录与日常思考。',
-    links: [{ name: '邮件联系', url: 'mailto:hello@example.org' }],
+    bio: 'Field notes, thoughts and code.',
+    links: [{ name: 'Read the guide', url: '/posts/welcome/' }],
   },
 
   navigation: [
-    { name: '文章目录', icon: 'book', url: '/posts/' },
+    { name: 'Posts', icon: 'book', url: '/posts/' },
     { name: 'RSS', icon: 'beacon', url: '/rss.xml' },
   ],
 
@@ -40,7 +43,7 @@ export default {
       { name: 'Astro', url: 'https://astro.build/' },
       { name: 'AstroCraft', url: 'https://github.com/txgde-space/astro-craft' },
     ],
-    records: [], // 备案链接，每项填写 name 和 url
+    records: [], // Registration links with name and url
   },
 
   posts: { perPage: 6, shelfSize: 8, historyLimit: 30 },
@@ -53,17 +56,30 @@ export default {
 
   projects: {
     items: [
-      { name: '文章归档', shortName: '文章归档', url: '/posts/', icon: 'book' },
-      { name: 'RSS 订阅', shortName: '订阅更新', url: '/rss.xml', icon: 'beacon' },
+      { name: 'Prism', icon: 'prism', url: '/posts/pixel-palettes/' },
+      { name: 'Clock', icon: 'clock', url: '/posts/sun-moon-clock/' },
+      { name: 'Portal', icon: 'portal', url: '/posts/map-seed/' },
+      { name: 'Beacon', icon: 'beacon', url: '/posts/lighthouse/' },
+      { name: 'Book', icon: 'book', url: '/posts/windmill/' },
     ],
   },
 
   friends: [
     {
-      name: '示例站点',
-      url: 'https://example.org/',
-      avatar: '/leaf.svg',
-      description: '示例友链条目，可在 craft.config.ts 中修改。',
+      name: 'Quartz Path', avatar: '/prism.svg', url: '/posts/pixel-palettes/',
+      description: 'Code and pixel art',
+    },
+    {
+      name: 'Lake Notes', avatar: '/book.svg', url: '/posts/windmill/',
+      description: 'The seasons by the lake',
+    },
+    {
+      name: 'Sundial', avatar: '/clock.svg', url: '/posts/sun-moon-clock/',
+      description: 'Notes on time',
+    },
+    {
+      name: 'North Light', avatar: '/beacon.svg', url: '/posts/lighthouse/',
+      description: 'Stories from the coast',
     },
   ],
 
